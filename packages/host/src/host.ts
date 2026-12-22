@@ -2390,7 +2390,15 @@ export class Host implements HostApi {
     }
     if (patch.pet !== undefined) {
       const pet: PetSettings = { ...petSettings(config), ...patch.pet };
-      for (const key of ["on", "notify", "sound", "overFullscreen", "suggest", "roam"] as const) {
+      for (const key of [
+        "on",
+        "notify",
+        "sound",
+        "interactionSound",
+        "overFullscreen",
+        "suggest",
+        "roam",
+      ] as const) {
         if (typeof pet[key] !== "boolean") throw new Error(`pet.${key} must be true or false`);
       }
       if (!PET_FIGURES.includes(pet.figure)) {
@@ -2588,7 +2596,9 @@ function petSettings(config: CliConfig): PetSettings {
   const figure: PetFigure = PET_FIGURES.includes(saved.figure as PetFigure)
     ? (saved.figure as PetFigure)
     : DEFAULT_PET.figure;
-  const flag = (key: "on" | "notify" | "sound" | "overFullscreen" | "suggest" | "roam") =>
+  const flag = (
+    key: "on" | "notify" | "sound" | "interactionSound" | "overFullscreen" | "suggest" | "roam",
+  ) =>
     typeof saved[key] === "boolean" ? (saved[key] as boolean) : DEFAULT_PET[key];
   const quietHours =
     typeof saved.quietHours === "string" && QUIET_HOURS.test(saved.quietHours)
@@ -2609,6 +2619,7 @@ function petSettings(config: CliConfig): PetSettings {
     figure,
     notify: flag("notify"),
     sound: flag("sound"),
+    interactionSound: flag("interactionSound"),
     quietHours,
     quietUntil,
     talkKey: key("talkKey"),

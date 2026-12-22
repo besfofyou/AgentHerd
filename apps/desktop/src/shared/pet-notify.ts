@@ -19,6 +19,12 @@ export type NoticeTab = "chat" | "tasks" | "cards";
 
 export type QuietSettings = Pick<PetSettings, "quietHours" | "quietUntil">;
 
+/** What `playsInteractionSound` needs (ADR 0126): its own switch plus the quiet state. */
+export type InteractionSoundSettings = Pick<
+  PetSettings,
+  "interactionSound" | "quietHours" | "quietUntil"
+>;
+
 /** When 到明早 ends a snooze. */
 export const MORNING_HOUR = 8;
 /** How many shown things the watch remembers, so none is told twice. */
@@ -40,6 +46,19 @@ export function isQuiet(s: QuietSettings | undefined, now: Date): boolean {
   if (a === b) return false;
   const m = now.getHours() * 60 + now.getMinutes();
   return a < b ? m >= a && m < b : m >= a || m < b;
+}
+
+/**
+ * Whether a click, poke or pat on the figure itself should make a sound (ADR 0126): the owner's
+ * own switch, independent of `sound` (which stays scoped to system notifications), and silent
+ * in quiet hours or while snoozed — the same rule `isQuiet` already gives notifications.
+ */
+export function playsInteractionSound(
+  s: InteractionSoundSettings | undefined,
+  now: Date,
+): boolean {
+  if (s === undefined || s.interactionSound !== true) return false;
+  return !isQuiet(s, now);
 }
 
 /** When a snooze ends: in an hour, or at 8:00 the next morning (today's when it is still night). */

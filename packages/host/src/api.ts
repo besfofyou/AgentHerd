@@ -627,6 +627,11 @@ export interface PetSettings {
   notify: boolean;
   /** Those notifications ring; a finished task never does, a failed one and a question do. */
   sound: boolean;
+  /**
+   * A short sound on direct interaction with the figure itself (click/press, petting) — one
+   * to system notifications; also silenced in quiet hours and while snoozed (ADR 0126).
+   */
+  interactionSound: boolean;
   /** `HH:MM-HH:MM` local hours with no notification, no sound and no panel popping open; "" none. */
   quietHours: string;
   /** Quiet until this ISO time (暂停打扰 from the menu bar or settings); "" when not snoozed. */
@@ -669,6 +674,7 @@ export const DEFAULT_PET: PetSettings = {
   figure: "deepseek",
   notify: true,
   sound: true,
+  interactionSound: true,
   quietHours: "",
   quietUntil: "",
   talkKey: "CommandOrControl+Shift+Space",

@@ -21,6 +21,23 @@ import rezeAtlas from "./figures/reze.webp";
 import ryoAtlas from "./figures/ryo.webp";
 import sakikoAtlas from "./figures/sakiko.webp";
 import tomoriAtlas from "./figures/tomori.webp";
+import bocchiVoice from "./sounds/voices/bocchi.m4a";
+import chiikawaVoice from "./sounds/voices/chiikawa.m4a";
+import claudeVoice from "./sounds/voices/claude.wav";
+import clawdVoice from "./sounds/voices/clawd.wav";
+import deepseekVoice from "./sounds/voices/deepseek.wav";
+import emiliaVoice from "./sounds/voices/emilia.m4a";
+import frierenVoice from "./sounds/voices/frieren.m4a";
+import hachiwareVoice from "./sounds/voices/hachiware.m4a";
+import kitaVoice from "./sounds/voices/kita.m4a";
+import mikotoVoice from "./sounds/voices/mikoto.m4a";
+import mikuVoice from "./sounds/voices/miku.m4a";
+import mutsumiVoice from "./sounds/voices/mutsumi.m4a";
+import nijikaVoice from "./sounds/voices/nijika.m4a";
+import rezeVoice from "./sounds/voices/reze.m4a";
+import ryoVoice from "./sounds/voices/ryo.m4a";
+import sakikoVoice from "./sounds/voices/sakiko.m4a";
+import tomoriVoice from "./sounds/voices/tomori.m4a";
 
 export interface Figure {
   name: string;
@@ -32,6 +49,11 @@ export interface Figure {
    * folded dot). Needed for shorter figures that sit low in the cell.
    */
   head?: { centerY: number; zoom: number };
+  /**
+   * The figure's own greeting clip ("こんにちは"/"你好", recorded per character), played
+   * alongside the hello wave.
+   */
+  voice?: string;
   /** Who made the sprite sheet, and how ("绘制", "用 AI 生成", …), as its source says. */
   author: string;
   made: string;
@@ -46,9 +68,10 @@ const LLM_PET = "https://github.com/savanna0425/llm-pet/tree/main/pets/";
 const AWESOME = "https://github.com/legeling/awesome-codex-pet/tree/main/pets/";
 const PETDEX = "https://petdex.dev/pets/";
 
-const llmPet = (name: string, atlas: string, folder: string): Figure => ({
+const llmPet = (name: string, atlas: string, folder: string, voice?: string): Figure => ({
   name,
   atlas,
+  ...(voice === undefined ? {} : { voice }),
   author: "ZipZipPipe",
   made: "绘制",
   project: "llm-pet",
@@ -65,11 +88,13 @@ const awesome = (
   terms = "CC BY-NC 4.0，署名，仅限非商用",
   made = "用 AI 生成",
   head?: Figure["head"],
+  voice?: string,
 ): Figure => ({
   name,
   work,
   atlas,
   ...(head === undefined ? {} : { head }),
+  ...(voice === undefined ? {} : { voice }),
   author,
   made,
   project: "awesome-codex-pet",
@@ -86,11 +111,13 @@ const petdex = (
   terms = "署名，仅限非商用",
   made = "制作的同人像素图",
   head?: Figure["head"],
+  voice?: string,
 ): Figure => ({
   name,
   work,
   atlas,
   ...(head === undefined ? {} : { head }),
+  ...(voice === undefined ? {} : { voice }),
   author,
   made,
   project: "Petdex",
@@ -99,8 +126,8 @@ const petdex = (
 });
 
 export const FIGURES: Record<PetFigure, Figure> = {
-  deepseek: llmPet("大肥鱼", deepseekAtlas, "deepseek-chibi"),
-  claude: llmPet("Claude 娘", claudeAtlas, "claude-chibi"),
+  deepseek: llmPet("大肥鱼", deepseekAtlas, "deepseek-chibi", deepseekVoice),
+  claude: llmPet("Claude 娘", claudeAtlas, "claude-chibi", claudeVoice),
   clawd: awesome(
     "Clawd",
     "Claude Code",
@@ -110,6 +137,7 @@ export const FIGURES: Record<PetFigure, Figure> = {
     "仅限非商用",
     "手工矢量重绘",
     { centerY: 138, zoom: 0.62 },
+    clawdVoice,
   ),
   frieren: awesome(
     "芙莉莲",
@@ -119,6 +147,8 @@ export const FIGURES: Record<PetFigure, Figure> = {
     "frieren--lingxiaotian",
     "CC BY-NC 4.0，署名，仅限非商用",
     "制作的同人图",
+    undefined,
+    frierenVoice,
   ),
   bocchi: awesome(
     "波奇",
@@ -128,6 +158,8 @@ export const FIGURES: Record<PetFigure, Figure> = {
     "bocchi--lingxiaotian",
     "CC BY-NC 4.0，署名，仅限非商用",
     "制作的同人图",
+    undefined,
+    bocchiVoice,
   ),
   nijika: awesome(
     "伊地知虹夏",
@@ -137,6 +169,8 @@ export const FIGURES: Record<PetFigure, Figure> = {
     "nijika--amia",
     "署名 Amiaね，可非商用使用和转载",
     "制作的同人图",
+    undefined,
+    nijikaVoice,
   ),
   kita: awesome(
     "喜多郁代",
@@ -145,6 +179,9 @@ export const FIGURES: Record<PetFigure, Figure> = {
     "legeling",
     "kita-ikuyo--legeling",
     "仅限非商用",
+    undefined,
+    undefined,
+    kitaVoice,
   ),
   ryo: awesome(
     "山田凉",
@@ -154,6 +191,8 @@ export const FIGURES: Record<PetFigure, Figure> = {
     "ryo-yamada--zhou-jianwen",
     "仅限非商用",
     "制作的同人图",
+    undefined,
+    ryoVoice,
   ),
   emilia: awesome(
     "爱蜜莉雅",
@@ -162,8 +201,21 @@ export const FIGURES: Record<PetFigure, Figure> = {
     "zhou-jianwen",
     "emilia--zhou-jianwen",
     "署名 zhou-jianwen，仅限非商用使用和转载",
+    undefined,
+    undefined,
+    emiliaVoice,
   ),
-  reze: awesome("蕾塞", "电锯人", rezeAtlas, "legeling", "reze--legeling", "仅限非商用"),
+  reze: awesome(
+    "蕾塞",
+    "电锯人",
+    rezeAtlas,
+    "legeling",
+    "reze--legeling",
+    "仅限非商用",
+    undefined,
+    undefined,
+    rezeVoice,
+  ),
   mikoto: awesome(
     "御坂美琴",
     "某科学的超电磁炮",
@@ -172,6 +224,8 @@ export const FIGURES: Record<PetFigure, Figure> = {
     "mikoto--lingxiaotian",
     "CC BY-NC 4.0，署名，仅限非商用",
     "制作的同人图",
+    undefined,
+    mikotoVoice,
   ),
   miku: awesome(
     "初音未来",
@@ -181,6 +235,8 @@ export const FIGURES: Record<PetFigure, Figure> = {
     "miku--lingxiaotian",
     "CC BY-NC 4.0，署名，仅限非商用",
     "制作的同人图",
+    undefined,
+    mikuVoice,
   ),
   chiikawa: awesome(
     "吉伊",
@@ -191,6 +247,7 @@ export const FIGURES: Record<PetFigure, Figure> = {
     "仅限非商用",
     "手工矢量重绘",
     { centerY: 112, zoom: 0.8 },
+    chiikawaVoice,
   ),
   hachiware: awesome(
     "小八",
@@ -201,8 +258,19 @@ export const FIGURES: Record<PetFigure, Figure> = {
     "仅限非商用",
     "手工矢量重绘",
     { centerY: 118, zoom: 0.8 },
+    hachiwareVoice,
   ),
-  tomori: petdex("高松灯", "MyGO!!!!!", tomoriAtlas, "桜 八.", "tomori"),
+  tomori: petdex(
+    "高松灯",
+    "MyGO!!!!!",
+    tomoriAtlas,
+    "桜 八.",
+    "tomori",
+    undefined,
+    undefined,
+    undefined,
+    tomoriVoice,
+  ),
   sakiko: awesome(
     "丰川祥子",
     "Ave Mujica",
@@ -210,8 +278,21 @@ export const FIGURES: Record<PetFigure, Figure> = {
     "法隆",
     "togawa-sakiko--enclairfarron",
     "仅限非商用",
+    undefined,
+    undefined,
+    sakikoVoice,
   ),
-  mutsumi: petdex("若叶睦", "Ave Mujica", mutsumiAtlas, "跡 雫.", "mutsumi"),
+  mutsumi: petdex(
+    "若叶睦",
+    "Ave Mujica",
+    mutsumiAtlas,
+    "跡 雫.",
+    "mutsumi",
+    undefined,
+    undefined,
+    undefined,
+    mutsumiVoice,
+  ),
 };
 
 /** Falls back to the default figure if an older host sends a removed or unknown id. */

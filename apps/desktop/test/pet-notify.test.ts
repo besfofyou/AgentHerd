@@ -12,6 +12,7 @@ import {
   menuBarModel,
   mergeNotices,
   NoticeWatch,
+  playsInteractionSound,
   quietLine,
   snoozeUntil,
 } from "../src/shared/pet-notify.ts";
@@ -157,6 +158,22 @@ describe("what is worth a notification (ADR 0079)", () => {
     expect(one?.options).toBeUndefined();
     expect(mergeNotices([])).toBeUndefined();
     expect(mergeNotices(list.slice(1))?.title).toBe("AgentHerd · 2 件事");
+  });
+});
+
+describe("the figure's own interaction sound (ADR 0126)", () => {
+  it("plays only when the owner's switch is on and it is not quiet", () => {
+    const on = { interactionSound: true, quietHours: "", quietUntil: "" };
+    expect(playsInteractionSound(on, at("12:00"))).toBe(true);
+    expect(playsInteractionSound({ ...on, interactionSound: false }, at("12:00"))).toBe(false);
+    expect(playsInteractionSound(undefined, at("12:00"))).toBe(false);
+    // Quiet hours (even across midnight) and a snooze silence it too, same as a notification.
+    const night = { ...on, quietHours: "22:00-08:00" };
+    expect(playsInteractionSound(night, at("23:30"))).toBe(false);
+    expect(playsInteractionSound(night, at("12:00"))).toBe(true);
+    const snoozed = { ...on, quietUntil: snoozeUntil("hour", at("12:00")) };
+    expect(playsInteractionSound(snoozed, at("12:00"))).toBe(false);
+    expect(playsInteractionSound(snoozed, at("13:01"))).toBe(true);
   });
 });
 

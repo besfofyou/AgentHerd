@@ -27,7 +27,7 @@ import {
   useState,
 } from "react";
 import type { PetFileOpened, PetPose, PetRegion, PetRoom } from "../../../shared/bridge";
-import { isQuiet, quietLine } from "../../../shared/pet-notify";
+import { isQuiet, playsInteractionSound, quietLine } from "../../../shared/pet-notify";
 import type { PetArm } from "../../../shared/pet-shortcuts";
 import { devOpen } from "../dev-bridge";
 import { figureOf } from "./figures";
@@ -186,10 +186,13 @@ export function Pet() {
   const [pose, setPose] = useState<PetPose>();
   useEffect(() => bridge.pet?.onPose?.(setPose), []);
   const [figure, setFigure] = useState<PetFigure>("deepseek");
+  const figureRef = useRef(figure);
+  figureRef.current = figure;
   /** Quiet hours and snoozes (ADR 0079); undefined from an older host. */
   const [settings, setSettings] = useState<PetSettings>();
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
+  const voiceAudio = useRef<HTMLAudioElement>();
   const [tasks, setTasks] = useState<Task[]>([]);
   const working = countWorking(tasks);
   const [online, setOnline] = useState(true);
@@ -432,6 +435,21 @@ export function Pet() {
     helloTimer.current = setTimeout(() => setHello(false), ms);
   }, []);
 
+  /**
+   * A short sound on a direct interaction with the figure — click, poke or pat (ADR 0126): the
+   * figure's own recorded greeting. Silent when the owner's switch is off, while quiet (the same
+   * quiet hours/snooze rule as system notifications), or for a figure with no recorded greeting.
+   */
+  const playInteractionSound = useCallback(() => {
+    if (!playsInteractionSound(settingsRef.current, new Date())) return;
+    const voice = figureOf(figureRef.current).voice;
+    if (voice === undefined) return;
+    const audio = (voiceAudio.current ??= new Audio());
+    audio.src = voice;
+    audio.currentTime = 0;
+    void audio.play().catch(() => {});
+  }, []);
+
   const triggerPlay = useCallback((kind: PlayKind) => {
     const next = reactionFor(kind, ++playId.current, Math.random());
     clearTimeout(playTimer.current);
@@ -450,6 +468,7 @@ export function Pet() {
       clearTimeout(playTimer.current);
       clearTimeout(helloTimer.current);
       clearTimeout(clickTimer.current);
+      voiceAudio.current?.pause();
     },
     [],
   );
@@ -731,7 +750,10 @@ export function Pet() {
         band,
       );
       patState.current = res.state;
-      if (res.triggered) triggerPlay("pat");
+      if (res.triggered) {
+        playInteractionSound();
+        triggerPlay("pat");
+      }
       return;
     }
     const dx = e.screenX - d.x;
@@ -774,6 +796,7 @@ export function Pet() {
 
   const onFigureClick = () => {
     const nowMs = Date.now();
+    playInteractionSound();
     setLastActive(nowMs);
     setStroll(undefined);
     const outcome = recordClick(pokeTracker.current, nowMs);
@@ -924,6 +947,7 @@ export function Pet() {
    * in. The pet stays folded on restart unless the owner chooses the full figure (issue #134).
    */
   const openFromDot = () => {
+    playInteractionSound();
     closeFolds.current = true;
     openRef.current = true;
     tabRef.current = "chat";
@@ -1387,6 +1411,7 @@ export function Pet() {
           onKeyDown={(e) => {
             if ((e.key === "Enter" || e.key === " ") && !e.repeat) {
               e.preventDefault();
+              playInteractionSound();
               toggleFromFigure();
             }
           }}

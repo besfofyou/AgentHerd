@@ -1117,6 +1117,16 @@ describe("Host", () => {
     expect(() => t.host.updateSettings({ pet: { quietUntil: "soon" } })).toThrow(/quietUntil/);
     expect(() => t.host.updateSettings({ pet: { notify: "yes" as never } })).toThrow(/pet.notify/);
     t.host.updateSettings({ pet: { sound: true, quietHours: "", quietUntil: "" } });
+    // The figure's own click/press sound (ADR 0126): on by default, independent of `sound`.
+    expect(t.host.status().pet).toMatchObject({ interactionSound: true });
+    expect(t.host.updateSettings({ pet: { interactionSound: false } }).pet).toMatchObject({
+      sound: true,
+      interactionSound: false,
+    });
+    expect(() => t.host.updateSettings({ pet: { interactionSound: "no" as never } })).toThrow(
+      /pet.interactionSound/,
+    );
+    t.host.updateSettings({ pet: { interactionSound: true } });
     // Global shortcuts (ADR 0080).
     expect(t.host.status().pet).toMatchObject({
       talkKey: "CommandOrControl+Shift+Space",

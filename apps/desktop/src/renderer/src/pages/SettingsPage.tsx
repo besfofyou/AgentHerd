@@ -349,6 +349,23 @@ function PetQuiet({
       <Row
         icon={
           <IconTile>
+            <Volume2 size={15} strokeWidth={1.75} />
+          </IconTile>
+        }
+        title="互动音效"
+        description="点一下、戳一戳、摸摸头，桌宠会响一声；和系统通知的提示音分开，免打扰时段和暂停提醒时不响"
+        trailing={
+          <Switch
+            label="互动音效"
+            checked={pet.interactionSound}
+            disabled={busy}
+            onChange={(interactionSound) => void update({ pet: { interactionSound } })}
+          />
+        }
+      />
+      <Row
+        icon={
+          <IconTile>
             <Moon size={15} strokeWidth={1.75} />
           </IconTile>
         }
